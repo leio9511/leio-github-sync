@@ -1,4 +1,4 @@
-status: in_progress
+status: closed
 
 # PR-002: AgentSkill Interface and Deployment
 
