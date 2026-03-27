@@ -1,48 +1,19 @@
 #!/bin/bash
-# ==========================================
-# BOOTSTRAP: DEPLOYMENT SCRIPT (v0.0.1)
-# ==========================================
-# Promotes leio-sdlc from workspace to runtime.
+set -e
 
-DEV_DIR="/root/.openclaw/workspace/leio-sdlc"
-PROD_DIR="/root/.openclaw/skills/leio-sdlc"
+SKILL_NAME="leio-github-sync"
+TARGET_DIR="$HOME/.openclaw/skills/$SKILL_NAME"
 
-RUN_TESTS=false
-DRY_RUN=false
+echo "Deploying $SKILL_NAME to $TARGET_DIR..."
 
-for arg in "$@"; do
-    case $arg in
-        --preflight)
-        RUN_TESTS=true
-        DRY_RUN=true
-        shift
-        ;;
-    esac
-done
+mkdir -p "$TARGET_DIR/scripts"
 
-echo "[$(date '+%H:%M:%S')] Starting deployment flow: $DEV_DIR -> $PROD_DIR"
-
-# 1. Optional Safety Check (Only runs if --preflight is passed)
-if [ "$RUN_TESTS" = true ]; then
-    echo "🧪 Running Preflight CUJ Tests..."
-    bash "$DEV_DIR/scripts/test_sdlc_cujs.sh"
-    if [ $? -ne 0 ]; then
-        echo "❌ PREFLIGHT FAILED: CUJ test suite failed."
-        exit 1
-    fi
-    echo "✅ PREFLIGHT PASSED."
-else
-    echo "⚠️ Skipping CUJ Tests (run with --preflight to enable)"
+cp SKILL.md "$TARGET_DIR/"
+if [ -d "scripts" ]; then
+    cp -r scripts/* "$TARGET_DIR/scripts/"
+fi
+if [ -f "preflight.sh" ]; then
+    cp preflight.sh "$TARGET_DIR/"
 fi
 
-if [ "$DRY_RUN" = true ]; then
-    echo "🛑 Dry run (--preflight) active. Exiting before actual deployment."
-    exit 0
-fi
-
-# 2. Sync Files
-bash "$DEV_DIR/scripts/build_release.sh" || exit 1
-mkdir -p "$PROD_DIR"
-cp -r "$DEV_DIR/dist/"* "$PROD_DIR/"
-
-echo "✅ DEPLOYMENT SUCCESS: leio-sdlc v0.0.1 is now live."
+echo "Deployment successful."
